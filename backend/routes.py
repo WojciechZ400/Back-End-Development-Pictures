@@ -35,7 +35,8 @@ def count():
 ######################################################################
 @app.route("/picture", methods=["GET"])
 def get_pictures():
-    pass
+    """return all of data"""
+    return jsonify(data), 200
 
 ######################################################################
 # GET A PICTURE
@@ -44,7 +45,10 @@ def get_pictures():
 
 @app.route("/picture/<int:id>", methods=["GET"])
 def get_picture_by_id(id):
-    pass
+    """return picture by id"""
+    if id < 0 or id >= len(data):
+        return jsonify({"error": "Not found"}), 404
+    return jsonify(data[id-1]), 200
 
 
 ######################################################################
@@ -52,7 +56,15 @@ def get_picture_by_id(id):
 ######################################################################
 @app.route("/picture", methods=["POST"])
 def create_picture():
-    pass
+    """Add picture to data"""
+    payload = request.get_json(silent=True)
+
+    picture_id = payload["id"]
+    if any(isinstance(item, dict) and item.get("id") == picture_id for item in data):
+        return jsonify({"Message": f"picture with id {picture_id} already present"}), 302
+
+    data.append(payload)
+    return jsonify(payload), 201
 
 ######################################################################
 # UPDATE A PICTURE
@@ -61,11 +73,20 @@ def create_picture():
 
 @app.route("/picture/<int:id>", methods=["PUT"])
 def update_picture(id):
-    pass
+    """Update picture in data"""
+    if id < 0 or id >= len(data):
+        return jsonify({"error": "picture not found"}), 404
+    payload = request.get_json(silent=True)
+    data[id-1] = payload
+    return jsonify(data[id-1]), 200
 
 ######################################################################
 # DELETE A PICTURE
 ######################################################################
 @app.route("/picture/<int:id>", methods=["DELETE"])
 def delete_picture(id):
-    pass
+    """Delete picture in data"""
+    if id < 0 or id >= len(data):
+        return jsonify({"error": "picture not found"}), 404
+    data.pop(id-1)
+    return jsonify(data), 204
